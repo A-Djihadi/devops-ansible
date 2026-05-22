@@ -1,0 +1,14 @@
+---
+# Playbook de déploiement de l'application
+# Usage : ansible-playbook playbooks/deploy.yml -i inventories/production/hosts.ini --ask-vault-pass
+
+- name: Déploiement de la stack applicative
+  hosts: webservers
+  become: true
+
+  vars_files:
+    - "{{ inventory_dir }}/group_vars/webservers/vault.yml"
+
+  roles:
+    - role: app-deploy
+      tags: [deploy]

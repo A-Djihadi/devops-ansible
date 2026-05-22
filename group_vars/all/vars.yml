@@ -1,0 +1,11 @@
+---
+# Variables partagées entre tous les environnements
+
+app_user: appuser
+app_group: appuser
+app_dir: /opt/devops-app
+
+docker_compose_version: "2.27.0"
+
+ghcr_registry: ghcr.io
+ghcr_owner: a-djihadi

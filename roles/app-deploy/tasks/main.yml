@@ -1,0 +1,47 @@
+---
+- name: Création du répertoire de déploiement
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0755"
+  become: true
+
+- name: Copie du docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0644"
+  become: true
+  notify: restart app
+
+- name: Copie du fichier .env
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0600"
+  become: true
+
+- name: Login au registry GHCR
+  community.docker.docker_login:
+    registry_url: "{{ ghcr_registry }}"
+    username: "{{ ghcr_owner }}"
+    password: "{{ ghcr_token }}"
+  become: true
+
+- name: Pull des images Docker
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    pull: always
+  become: true
+
+- name: Déploiement de la stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    state: present
+  become: true

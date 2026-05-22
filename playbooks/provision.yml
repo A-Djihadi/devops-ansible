@@ -1,0 +1,13 @@
+---
+# Playbook de provisioning complet d'un serveur vierge
+# Usage : ansible-playbook playbooks/provision.yml -i inventories/production/hosts.ini
+
+- name: Provisioning du serveur
+  hosts: webservers
+  become: true
+
+  roles:
+    - role: common
+      tags: [common]
+    - role: docker
+      tags: [docker]

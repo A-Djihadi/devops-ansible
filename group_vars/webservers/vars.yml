@@ -1,0 +1,8 @@
+---
+# Variables spécifiques aux webservers
+
+app_env: production
+spring_profile: production
+
+# Les secrets sont dans vault.yml (chiffré avec ansible-vault)
+# ghcr_token: "{{ vault_ghcr_token }}"

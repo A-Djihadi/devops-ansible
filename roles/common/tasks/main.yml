@@ -1,0 +1,43 @@
+---
+- name: Mise à jour des paquets APT
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+  become: true
+
+- name: Installation des dépendances système
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+      - ca-certificates
+      - gnupg
+      - ufw
+    state: present
+  become: true
+
+- name: Création de l'utilisateur applicatif
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    system: true
+    create_home: false
+    shell: /sbin/nologin
+  become: true
+
+- name: Configuration du firewall UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "22"
+    - "80"
+    - "443"
+  become: true
+
+- name: Activation UFW
+  community.general.ufw:
+    state: enabled
+    policy: deny
+  become: true

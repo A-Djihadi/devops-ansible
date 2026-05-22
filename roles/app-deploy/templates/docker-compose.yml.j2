@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  api:
+    image: {{ ghcr_registry }}/{{ ghcr_owner }}/devops-spring-app:{{ spring_image_tag | default('latest') }}
+    container_name: devops-api
+    environment:
+      APP_ENV: {{ app_env }}
+      SPRING_PROFILES_ACTIVE: {{ spring_profile }}
+    restart: unless-stopped
+    networks:
+      - devops-network
+
+  shell:
+    image: {{ ghcr_registry }}/{{ ghcr_owner }}/devops-angular-shell:{{ shell_image_tag | default('latest') }}
+    container_name: angular-shell
+    environment:
+      API_BASE_URL: https://api.{{ domain }}
+      REMOTE_APP_URL: https://remote.{{ domain }}/remoteEntry.js
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - devops-network
+
+  remote:
+    image: {{ ghcr_registry }}/{{ ghcr_owner }}/devops-angular-remote:{{ remote_image_tag | default('latest') }}
+    container_name: angular-remote
+    restart: unless-stopped
+    networks:
+      - devops-network
+
+  proxy:
+    image: traefik:v3.0
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik:/etc/traefik
+    restart: unless-stopped
+    networks:
+      - devops-network
+
+networks:
+  devops-network:
+    name: devops-network
